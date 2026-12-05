@@ -87,10 +87,12 @@ impl Engine {
         self.max_state=self.max_state.max(self.seen.len()+self.failures.len()+self.short.len()+self.sessions.len()+self.cooldowns.len());
     }
     fn run(&mut self,path:&str)->io::Result<()> {
-        let mut lines=BufReader::new(File::open(path)?).lines();
-        if lines.next().transpose()?.as_deref()!=Some(HEADER) {return Err(io::Error::other("invalid header"));}
+        let mut reader=BufReader::new(File::open(path)?);let mut buffer=Vec::new();
+        reader.read_until(b'\n',&mut buffer)?;
+        if String::from_utf8_lossy(&buffer).trim_end_matches(['\r','\n'])!=HEADER {return Err(io::Error::other("invalid header"));}
         let mut pending:BinaryHeap<Reverse<Event>>=BinaryHeap::new(); let mut maximum:i64=-1; let mut watermark:i64=-1;
-        for line in lines {self.rows+=1; let line=line?; let Some(e)=parse(&line) else {self.malformed+=1;continue;};
+        loop {buffer.clear();if reader.read_until(b'\n',&mut buffer)?==0 {break;}
+            self.rows+=1; let line=String::from_utf8_lossy(&buffer); let Some(e)=parse(&line) else {self.malformed+=1;continue;};
             if e.t as i64<=watermark {self.late+=1;continue;}
             maximum=maximum.max(e.t as i64);pending.push(Reverse(e));watermark=maximum-5;
             while pending.peek().is_some_and(|e|e.0.t as i64<=watermark) {self.process(pending.pop().unwrap().0);}

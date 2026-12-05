@@ -77,6 +77,40 @@ class EnginesTest(unittest.TestCase):
         rows=[event(1,1).replace('192.0.2.1','bad"value'),event(2,2).replace('auth','unknown'),event(3,3).replace('\t0\t0','\t2\t0')]
         self.assertEqual(self.run_both(rows)['stats']['malformed'],3)
 
+    def test_non_ascii_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'invalid.tsv';out=Path(d)/'out.json'
+            path.write_bytes(HEADER.encode()+b'\n'+event(1,1).encode().replace(b'alice',b'\xff')+b'\n'+event(2,2).encode()+b'\n')
+            py=Engine().run(path)
+            subprocess.run([str(RUST),str(path),str(out)],check=True,capture_output=True)
+            self.assertEqual(py,json.loads(out.read_text()))
+            self.assertEqual(py['stats']['malformed'],1)
+
+    def test_distinct_counts_and_reorder_ties(self):
+        rows=[event(i,1,user='same') for i in range(1,20)]
+        self.assertEqual(self.run_both(rows)['alerts'],[])
+        rows=[event(i,1) for i in reversed(range(1,21))]
+        result=self.run_both(rows)
+        self.assertEqual(result['alerts'][0]['evidence'],list(range(1,21)))
+
+    def test_session_window_inclusive(self):
+        base=[event(i,i) for i in range(1,11)]+[event(11,11,'login')]
+        for ts,expected in ((611,True),(612,False)):
+            result=self.run_both(base+[event(12,ts,'privilege')])
+            self.assertEqual(any(a['rule']=='C1' for a in result['alerts']),expected)
+
+    def test_temporal_state_expires(self):
+        rows=[event(i,1) for i in range(1,1001)]+[event(1001,10000,'login')]
+        self.run_both(rows)
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'events.tsv';path.write_text(HEADER+'\n'+'\n'.join(rows)+'\n')
+            engine=Engine();engine.run(path)
+            self.assertEqual(len(engine.seen),1)
+            self.assertEqual(len(engine.failures),0)
+            self.assertEqual(len(engine.short),0)
+            self.assertEqual(len(engine.ipusers),0)
+            self.assertEqual(len(engine.userips),0)
+
 
 if __name__ == '__main__':
     unittest.main()

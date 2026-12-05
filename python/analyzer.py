@@ -4,10 +4,12 @@ import ctypes
 import heapq
 import json
 import os
+import re
 import sys
 
 HEADER = 'id\tts\tsource\taction\tip\tuser\thost\tsession\tcritical\tapproved'
 ACTIONS = {'auth': {'fail', 'login'}, 'endpoint': {'privilege'}, 'web': {'read'}}
+FIELD = re.compile(r'[A-Za-z0-9._:-]+', re.ASCII)
 
 
 def peak_memory():
@@ -28,7 +30,7 @@ def peak_memory():
 
 def parse(line):
     p = line.rstrip('\r\n').split('\t')
-    if len(p) != 10 or any(not v or any(not (c.isascii() and (c.isalnum() or c in '._:-')) for c in v) for v in p):
+    if len(p) != 10 or any(FIELD.fullmatch(v) is None for v in p):
         raise ValueError('invalid fields')
     if not p[0].isdigit() or not p[1].isdigit() or len(p[0]) > 15 or len(p[1]) > 15 or int(p[0]) == 0:
         raise ValueError('invalid integers')

@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: benchmark-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   experiment:
     runs-on: ubuntu-24.04

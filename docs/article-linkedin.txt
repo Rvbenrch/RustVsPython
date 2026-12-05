@@ -1,0 +1,50 @@
+Python y Rust ante millones de eventos de seguridad: rendimiento y límites de detección
+
+¿Cuánto cuesta reconstruir una secuencia sospechosa a partir de registros de autenticación, actividad de un equipo y accesos web?
+
+Construí dos implementaciones de un motor de detección: una en CPython y otra en Rust. Ambas consumen el mismo archivo TSV normalizado, aplican cinco detecciones individuales y dos correlaciones temporales, y generan alertas con los identificadores de los eventos que las sustentan.
+
+El caso central enlaza fallos de autenticación, un acceso posterior, una elevación de privilegios sin aprobación y una lectura de un recurso crítico. La correlación exige coincidencia de usuario, equipo y sesión. Esto aporta evidencias para investigar; no confirma por sí solo una intrusión.
+
+CÓMO LO MEDÍ
+
+GitHub Actions VM; AMD EPYC 7763 64-Core Processor; 4 CPU lógicas.
+Python: 3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]
+Rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+Commit medido: 74f74381afeb49066c2bba709bb0da3bca41fa7a
+
+Rust compilado en release, ejecución con un hilo, una ejecución de calentamiento por lenguaje y tamaño y cinco repeticiones medidas. Alterné el orden de los lenguajes. El tiempo incluye arranque, lectura, validación, reordenación, detección, serialización y salida. La generación de datos y la compilación quedan fuera. Los archivos se leen con la caché del sistema caliente. El entorno virtualizado puede introducir variación y no representa el ordenador local de desarrollo.
+
+RESULTADOS
+
+100,000 eventos: Python 0.773 s; Rust 0.125 s. Cociente de tiempos Python/Rust: 6.19.
+1,000,000 eventos: Python 7.542 s; Rust 1.239 s. Cociente de tiempos Python/Rust: 6.09.
+3,000,000 eventos: Python 22.422 s; Rust 3.780 s. Cociente de tiempos Python/Rust: 5.93.
+
+Para 3,000,000 eventos, la mediana de CPU fue 22.420 s en Python y 3.780 s en Rust. La mediana del pico de memoria residente fue 27.46 MiB y 27.46 MiB, respectivamente. El repositorio incluye las ejecuciones individuales y gráficos con el mínimo y el máximo.
+
+ANTES DE COMPARAR VELOCIDAD, COMPROBÉ EL COMPORTAMIENTO
+
+Las pruebas cubren ventanas temporales, duplicados, eventos tardíos, separación entre sesiones, actividad aprobada y equivalencia con datos aleatorios. En todas las ejecuciones del benchmark exigí coincidencia exacta del JSON normalizado, incluidos alertas, evidencias y contadores. Los hashes de los datos y del código están registrados.
+
+SEGURIDAD: TAMBIÉN MEDÍ LOS ERRORES
+
+En el mayor conjunto hubo 2100 alertas coincidentes con etiquetas maliciosas, 300 falsas alarmas y 300 etiquetas maliciosas sin alerta. La precisión fue 87.5% y la cobertura 87.5%. Son métricas por pareja regla/evento, no por incidente independiente: una misma cadena puede producir varias alertas relacionadas.
+
+Los datos son sintéticos. Incluyen un usuario legítimo que se equivoca repetidamente y un escenario de intentos lentos que no alcanza el umbral de nuestra regla. Ese último caso mide una limitación frente a la intención del atacante, no un fallo de implementación de la regla. No hay contraseñas en los registros: la dispersión de fallos entre cuentas solo es compatible con password spraying, no demuestra que se haya reutilizado una contraseña.
+
+QUÉ PERMITEN CONCLUIR ESTAS PRUEBAS
+
+Los resultados describen estas implementaciones, esta carga y este entorno. La validación y el procesamiento de texto forman parte del coste medido. No son un multiplicador universal entre lenguajes, una comparación con Python vectorizado ni una evaluación de un SIEM de producción. La memoria incluye el intérprete o runtime y las alertas conservadas para exportarlas; el estado temporal caduca, pero la salida puede crecer.
+
+Mi conclusión práctica: comparar rendimiento exige comprobar primero que ambas versiones hacen el mismo trabajo y documentar también qué ataques quedan fuera de las reglas.
+
+Código, metodología, datos regenerables, panel local y resultados:
+https://github.com/Rvbenrch/RustVsPython
+
+Referencias conceptuales:
+https://attack.mitre.org/techniques/T1110/
+https://attack.mitre.org/techniques/T1110/003/
+https://attack.mitre.org/techniques/T1078/
+
+#Python #Rust #Ciberseguridad #BlueTeam #Benchmarking

@@ -1,0 +1,18 @@
+test_chain (test_engines.EnginesTest.test_chain) ... ok
+test_cooldown_and_id_ttl (test_engines.EnginesTest.test_cooldown_and_id_ttl) ... ok
+test_distinct_counts_and_reorder_ties (test_engines.EnginesTest.test_distinct_counts_and_reorder_ties) ... ok
+test_distinct_entities (test_engines.EnginesTest.test_distinct_entities) ... ok
+test_duplicate_late_malformed_reordering (test_engines.EnginesTest.test_duplicate_late_malformed_reordering) ... ok
+test_expiration (test_engines.EnginesTest.test_expiration) ... ok
+test_invalid_input_and_delimiter_collision (test_engines.EnginesTest.test_invalid_input_and_delimiter_collision) ... ok
+test_non_ascii_bytes (test_engines.EnginesTest.test_non_ascii_bytes) ... ok
+test_randomized_equivalence (test_engines.EnginesTest.test_randomized_equivalence) ... ok
+test_session_host_and_approval (test_engines.EnginesTest.test_session_host_and_approval) ... ok
+test_session_window_inclusive (test_engines.EnginesTest.test_session_window_inclusive) ... ok
+test_temporal_state_expires (test_engines.EnginesTest.test_temporal_state_expires) ... ok
+test_window_boundaries (test_engines.EnginesTest.test_window_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.805s
+
+OK

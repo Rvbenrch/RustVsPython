@@ -1,0 +1,91 @@
+"""Generate every public figure and article value from verified raw measurements."""
+import csv
+import json
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def main():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    report=json.loads((ROOT/'results/benchmark.json').read_text())
+    demo=json.loads((ROOT/'results/demo.json').read_text())
+    if not report.get('complete'):raise ValueError('incomplete benchmark')
+    sizes=[d['events'] for d in report['datasets']]
+    summary={(s['events'],s['language']):s for s in report['summary']}
+    with (ROOT/'results/runs.csv').open('w',newline='',encoding='utf-8') as f:
+        writer=csv.DictWriter(f,fieldnames=report['runs'][0].keys());writer.writeheader();writer.writerows(report['runs'])
+    plt.rcParams.update({'font.size':11,'axes.spines.top':False,'axes.spines.right':False,'svg.fonttype':'none'})
+    for metric,title,unit,scale in [('wall_s','Tiempo de ejecución','Segundos',1),('cpu_s','Trabajo de CPU','Segundos de CPU',1),('peak_rss_bytes','Memoria residente máxima','MiB',1/1048576)]:
+        fig,ax=plt.subplots(figsize=(10,5.5),layout='constrained')
+        for offset,language,color in [(-.19,'python','#276cbd'),(.19,'rust','#cc642e')]:
+            data=[summary[n,language][metric] for n in sizes]
+            y=[s['median']*scale for s in data]
+            low=[(s['median']-s['min'])*scale for s in data];high=[(s['max']-s['median'])*scale for s in data]
+            bars=ax.bar([i+offset for i in range(len(sizes))],y,.36,label=language.title(),color=color,yerr=[low,high],capsize=4)
+            ax.bar_label(bars,labels=[f'{v:.2f}' for v in y],padding=9)
+        ax.set_xticks(range(len(sizes)),[f'{n/1000000:g} M' for n in sizes]);ax.set_xlabel('Eventos analizados');ax.set_ylabel(unit);ax.set_ylim(0,ax.get_ylim()[1]*1.18)
+        ax.set_title(title+' · Python vs. Rust',loc='left',fontweight='bold',pad=18);ax.legend();ax.grid(axis='y',alpha=.15);ax.set_axisbelow(True)
+        fig.text(.01,.005,f"Medianas y rango mín.–máx. · {report['methodology']['repeats']} repeticiones · {report['environment']['runner']} · caché caliente",fontsize=9,color='#555555')
+        fig.savefig(ROOT/f'results/{metric}.svg');plt.close(fig)
+    (ROOT/'panel/data.js').write_text('window.EXPERIMENT = '+json.dumps({'benchmark':report,'demo':demo},ensure_ascii=False)+';\n',encoding='utf-8')
+    largest=sizes[-1];py=summary[largest,'python'];rs=summary[largest,'rust'];q=report['datasets'][-1]['quality']
+    lines=[]
+    for n in sizes:
+        a,b=summary[n,'python'],summary[n,'rust']
+        lines.append(f"{n:,} eventos: Python {a['wall_s']['median']:.3f} s; Rust {b['wall_s']['median']:.3f} s. Cociente de tiempos Python/Rust: {a['wall_s']['median']/b['wall_s']['median']:.2f}.")
+    article=f'''Python y Rust ante millones de eventos de seguridad: rendimiento y límites de detección
+
+¿Cuánto cuesta reconstruir una secuencia sospechosa a partir de registros de autenticación, actividad de un equipo y accesos web?
+
+Construí dos implementaciones de un motor de detección: una en CPython y otra en Rust. Ambas consumen el mismo archivo TSV normalizado, aplican cinco detecciones individuales y dos correlaciones temporales, y generan alertas con los identificadores de los eventos que las sustentan.
+
+El caso central enlaza fallos de autenticación, un acceso posterior, una elevación de privilegios sin aprobación y una lectura de un recurso crítico. La correlación exige coincidencia de usuario, equipo y sesión. Esto aporta evidencias para investigar; no confirma por sí solo una intrusión.
+
+CÓMO LO MEDÍ
+
+{report['environment']['runner']}; {report['environment']['cpu']}; {report['environment']['logical_cpus']} CPU lógicas.
+Python: {report['environment']['python'].splitlines()[0]}
+Rust: {report['environment']['rust']}
+Commit medido: {report['environment']['commit']}
+
+Rust compilado en release, ejecución con un hilo, una ejecución de calentamiento por lenguaje y tamaño y cinco repeticiones medidas. Alterné el orden de los lenguajes. El tiempo incluye arranque, lectura, validación, reordenación, detección, serialización y salida. La generación de datos y la compilación quedan fuera. Los archivos se leen con la caché del sistema caliente. El entorno virtualizado puede introducir variación y no representa el ordenador local de desarrollo.
+
+RESULTADOS
+
+{chr(10).join(lines)}
+
+Para {largest:,} eventos, la mediana de CPU fue {py['cpu_s']['median']:.3f} s en Python y {rs['cpu_s']['median']:.3f} s en Rust. La mediana del pico de memoria residente fue {py['peak_rss_bytes']['median']/1048576:.2f} MiB y {rs['peak_rss_bytes']['median']/1048576:.2f} MiB, respectivamente. El repositorio incluye las ejecuciones individuales y gráficos con el mínimo y el máximo.
+
+ANTES DE COMPARAR VELOCIDAD, COMPROBÉ EL COMPORTAMIENTO
+
+Las pruebas cubren ventanas temporales, duplicados, eventos tardíos, separación entre sesiones, actividad aprobada y equivalencia con datos aleatorios. En todas las ejecuciones del benchmark exigí coincidencia exacta del JSON normalizado, incluidos alertas, evidencias y contadores. Los hashes de los datos y del código están registrados.
+
+SEGURIDAD: TAMBIÉN MEDÍ LOS ERRORES
+
+En el mayor conjunto hubo {q['tp']} alertas coincidentes con etiquetas maliciosas, {q['fp']} falsas alarmas y {q['fn']} etiquetas maliciosas sin alerta. La precisión fue {q['precision']:.1%} y la cobertura {q['recall']:.1%}. Son métricas por pareja regla/evento, no por incidente independiente: una misma cadena puede producir varias alertas relacionadas.
+
+Los datos son sintéticos. Incluyen un usuario legítimo que se equivoca repetidamente y un escenario de intentos lentos que no alcanza el umbral de nuestra regla. Ese último caso mide una limitación frente a la intención del atacante, no un fallo de implementación de la regla. No hay contraseñas en los registros: la dispersión de fallos entre cuentas solo es compatible con password spraying, no demuestra que se haya reutilizado una contraseña.
+
+QUÉ PERMITEN CONCLUIR ESTAS PRUEBAS
+
+Los resultados describen estas implementaciones, esta carga y este entorno. La validación y el procesamiento de texto forman parte del coste medido. No son un multiplicador universal entre lenguajes, una comparación con Python vectorizado ni una evaluación de un SIEM de producción. La memoria incluye el intérprete o runtime y las alertas conservadas para exportarlas; el estado temporal caduca, pero la salida puede crecer.
+
+Mi conclusión práctica: comparar rendimiento exige comprobar primero que ambas versiones hacen el mismo trabajo y documentar también qué ataques quedan fuera de las reglas.
+
+Código, metodología, datos regenerables, panel local y resultados:
+https://github.com/Rvbenrch/RustVsPython
+
+Referencias conceptuales:
+https://attack.mitre.org/techniques/T1110/
+https://attack.mitre.org/techniques/T1110/003/
+https://attack.mitre.org/techniques/T1078/
+
+#Python #Rust #Ciberseguridad #BlueTeam #Benchmarking
+'''
+    (ROOT/'docs/article-linkedin.txt').write_text(article,encoding='utf-8')
+    print('Figures, CSV, panel data and article generated from verified results.')
+
+
+if __name__=='__main__':main()

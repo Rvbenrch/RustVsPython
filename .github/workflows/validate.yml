@@ -1,0 +1,49 @@
+name: Validate and measure
+on:
+  push:
+    branches: [main]
+    paths: ['python/**', 'rust/**', 'tools/**', 'tests/**', '.github/workflows/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: benchmark-main
+  cancel-in-progress: false
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Record compiler
+        run: rustc --version
+      - name: Install report dependencies
+        run: python -m pip install -r requirements-report.txt
+      - name: Compile optimized Rust
+        run: cargo build --release --manifest-path rust/Cargo.toml
+      - name: Validate equivalent behavior
+        run: python -m unittest discover -s tests -v 2>&1 | tee validation.txt
+      - name: Benchmark the same datasets
+        run: python tools/benchmark.py --sizes 100000 1000000 3000000 --repeats 5
+      - name: Export figures and article
+        run: python tools/publish_results.py
+      - name: Preserve validation
+        run: cp validation.txt results/validation.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment-results
+          path: |
+            results/
+            docs/article-linkedin.txt
+            panel/data.js
+          retention-days: 30
+      - name: Save reproducible results to repository
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/benchmark.json results/demo.json results/validation.txt results/*.svg results/*.csv docs/article-linkedin.txt panel/data.js
+          git diff --cached --quiet || git commit -m "Publish verified benchmark results and article draft"
+          git push origin HEAD:main

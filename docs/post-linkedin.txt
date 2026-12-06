@@ -1,21 +1,33 @@
-¿La era de Rust significa el fin de Python?
+¿Tenía razón Elon Musk? ¿La era de Rust significa el fin de Python?
 
-Lo puse a prueba construyendo el mismo motor de detección de actividad sospechosa en ambos lenguajes y procesando hasta tres millones de eventos.
+En 2023, ante un mensaje que situaba a Python como lenguaje de la futura inteligencia artificial general, Musk respondió: «Rust».
 
-La aplicación relaciona fallos de autenticación, accesos, cambios de privilegios y lecturas de recursos críticos. Cada alerta conserva los identificadores de los eventos que la sustentan.
+Quise llevar ese debate a algo medible. Construí el mismo detector de actividad sospechosa en Python y Rust: correlaciona accesos, cambios de privilegios y lecturas de recursos críticos, conservando las evidencias de cada alerta.
 
-Para tres millones de eventos, las medianas de cinco ejecuciones fueron:
+Para 3 millones de eventos, medianas de 5 ejecuciones:
+• Python: 14,64 s y 16,18 MiB de memoria máxima residente.
+• Rust: 2,73 s y 4,64 MiB.
 
-• Python: 14.64 segundos y 16.18 MiB de memoria máxima residente.
-• Rust: 2.73 segundos y 4.64 MiB.
+Python tardó unas 5,37 veces lo que tardó Rust. Son resultados de estas implementaciones en una VM Linux.
 
-Python tardó unas 5,37 veces lo que tardó Rust. ¿Una prueba de que Python va a desaparecer? No: una prueba de cuánto puede importar la elección de implementación en una tarea concreta. Los resultados corresponden a esta carga y a una máquina virtual Linux.
+Antes de comparar velocidad, comprobé la coincidencia exacta de alertas, evidencias y contadores: 14 pruebas y 30 ejecuciones medidas. Los escenarios incluyen falsas alarmas y ataques lentos que las reglas no detectan.
 
-Antes de comparar rendimiento, comprobé la coincidencia exacta de alertas, evidencias y contadores: 14 pruebas y 30 ejecuciones medidas. La revisión también detectó y corrigió una trampa en la medición de memoria: un pico heredado del proceso que lanzaba las pruebas.
+¿Tiene razón Musk?
 
-En seguridad, los datos incluyen falsas alarmas y un escenario de intentos lentos que nuestras reglas no detectan. Quería evaluar los límites del detector además de su velocidad.
+Los datos favorecen a Rust para este detector cuando priorizamos tiempo y memoria. No prueban su apuesta sobre la AGI: nuestro programa no entrena modelos ni construye una inteligencia general. Tampoco permiten anunciar la desaparición de Python ni decir si una migración compensa su coste.
 
-He dejado el código, las ramas Python y Rust, el panel local, la metodología y los resultados originales en GitHub:
+¿Por qué Rust fue más rápido aquí?
+
+Rust ejecuta la lógica del detector como código máquina optimizado. CPython ejecuta esa lógica mediante su intérprete y gestiona valores como objetos dinámicos. Al repetir millones de operaciones, ese trabajo adicional puede pesar. Rust dispone además de tipos conocidos al compilar y estructuras tipadas que el compilador puede optimizar.
+
+No lo reduciría a «Rust no tiene recolector»: CPython usa principalmente conteo de referencias, y ambos programas utilizaron un hilo. También hay decisiones distintas de implementación. Sin un perfilador, no podemos asignar a cada factor una parte exacta de la mejora. Algunas operaciones de Python ya utilizan código nativo.
+
+Mi conclusión: Rust ganó esta comparación. La pregunta práctica es dónde merece la pena pagar el coste de una migración, y decidirlo con medidas.
+
+Código, metodología, panel y artículo completo:
 https://github.com/Rvbenrch/RustVsPython
+
+Intercambio de 2023:
+https://x.com/elonmusk/status/1649603943033450496
 
 #Python #Rust #Ciberseguridad #BlueTeam #Benchmarking

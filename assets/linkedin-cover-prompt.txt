@@ -1,0 +1,19 @@
+Generado y editado con la herramienta integrada image_gen. La versión final utiliza un estilo editorial de prensa; el retrato es una ilustración generada, no una fotografía documental. Tiempos: informe verificado 89fbfb691c3a59525bd6b1eaa1e4acd3416c0c11, 3.000.000 eventos, medianas de cinco ejecuciones en VM Linux. Contexto: la respuesta de Musk sobre Rust y AGI está documentada en las fuentes de docs/article-linkedin.txt. La portada no reproduce una cita ni implica su respaldo al proyecto.
+
+Prompt final:
+
+Edit the previous generated Python vs Rust LinkedIn cover into a much less AI-looking, much more human-designed editorial cover. Preserve its factual subject, Musk connection and measured data, but redesign the entire visual style.
+
+Art direction: restrained Swiss editorial design / a serious printed technology magazine designed by an experienced graphic designer. Wide 16:9 landscape. Clean warm-white paper background with very subtle natural print grain. Strong black typography, precise alignment, ample negative space. Limited blue/yellow Python accent and muted burnt-orange Rust accent. Flat recognizable Python and Rust logos, small and crisp, NOT huge shiny 3D objects. Thin black separator lines, clear grid, asymmetrical but balanced layout. On the right, a smaller monochrome editorial cutout portrait illustration of Elon Musk, with natural face proportions and subtle halftone newspaper printing; unglamorous, understated, no plastic skin, no exaggerated blue/orange rim lights. Do not copy the futuristic style of the original. The result should feel like a professionally typeset print feature, not a YouTube gaming thumbnail and not an AI promotional poster.
+
+Exact text, use excellent readable typography:
+Small kicker: "PYTHON vs RUST"
+Main headline: "¿TENÍA RAZÓN MUSK?"
+Subheading: "¿La era de Rust significa el fin de Python?"
+Two compact comparison columns near the bottom:
+"PYTHON" / "14,64 s"
+"RUST" / "2,73 s"
+Caption: "3 millones de eventos de seguridad"
+Fine print: "Medianas de 5 ejecuciones · VM Linux · Este experimento"
+
+Maintain proper Spanish accents and opening question marks. Use title hierarchy and generous 7% outer margins. No glowing neon, no circuits, no server racks, no cyber shields or padlocks, no floating particles, no gradients, no lens flare, no metallic 3D typography, no dramatic sci-fi lighting, no decorative random code. Do not invent a Musk quotation, do not add a speech bubble or tweet screenshot, do not imply endorsement. It is an editorial question. Aim for authentic independent designer craftsmanship, sober and confident.

@@ -4,6 +4,14 @@
 
 Quise llevar esa pregunta a un caso concreto: construir el mismo motor de detección de actividad sospechosa en ambos lenguajes y medir qué ocurre al procesar millones de eventos. En esta prueba, Python tardó unas 5,37 veces lo que tardó Rust. La diferencia es clara; lo que permite concluir merece más cuidado.
 
+QUÉ DIJO ELON MUSK
+
+En abril de 2023, Bojan Tunguz publicó que la inteligencia artificial general se construiría con Python. Musk respondió con una sola palabra: «Rust». El intercambio está recogido y enlazado en la crónica de Kiran Krishna P citada al final. Era una apuesta sobre la futura AGI, no una demostración de que Python fuera a desaparecer.
+
+¿TENÍA RAZÓN?
+
+Para nuestro detector, cuando el criterio es tiempo y memoria, los resultados favorecen a Rust. Pero esta aplicación analiza eventos de seguridad: no entrena un modelo ni construye una AGI. Por tanto, el benchmark respalda la elección de Rust en este caso y deja sin resolver la afirmación original de Musk. Tampoco mide si una migración compensa su coste de desarrollo y mantenimiento.
+
 Construí dos implementaciones de un motor de detección: una en CPython y otra en Rust. Ambas consumen el mismo archivo TSV normalizado, aplican cinco detecciones individuales y dos correlaciones temporales, y generan alertas con los identificadores de los eventos que las sustentan.
 
 El caso central enlaza fallos de autenticación, un acceso posterior, una elevación de privilegios sin aprobación y una lectura de un recurso crítico. La correlación exige coincidencia de usuario, equipo y sesión. Esto aporta evidencias para investigar; no confirma por sí solo una intrusión.
@@ -50,5 +58,33 @@ Referencias conceptuales:
 https://attack.mitre.org/techniques/T1110/
 https://attack.mitre.org/techniques/T1110/003/
 https://attack.mitre.org/techniques/T1078/
+
+¿POR QUÉ RUST FUE MÁS RÁPIDO EN ESTA PRUEBA?
+
+1. La lógica del detector se ejecuta de forma diferente.
+
+Rust compila el bucle de análisis y las reglas a código máquina. CPython 3.12 compila el código Python a bytecode que ejecuta su intérprete. Al repetir millones de veces decisiones, llamadas y actualizaciones de estado, el coste del intérprete y de las operaciones dinámicas puede acumularse. Algunas operaciones de nuestra versión Python, como las expresiones regulares, ya se ejecutan mediante componentes nativos; no todo el trabajo ocurre en bytecode.
+
+2. Los datos tienen una representación distinta.
+
+CPython representa los valores como objetos con información de tipo y gestión de referencias. Rust utiliza aquí contadores y estructuras con tipos conocidos al compilar. Esto puede reducir comprobaciones dinámicas, indirecciones y trabajo de gestión de objetos. La menor memoria medida incluye también el coste de cargar el intérprete: no demuestra por sí sola que cada estructura de Rust sea más eficiente.
+
+3. La compilación release puede optimizar el recorrido completo.
+
+El compilador de Rust puede integrar llamadas, simplificar operaciones y optimizar bucles cuando dispone de información suficiente. Python también incorpora optimizaciones, pero su intérprete no transforma toda nuestra lógica de aplicación en un ejecutable nativo equivalente. El perfil release es relevante: una compilación de desarrollo daría una comparación diferente.
+
+4. No es simplemente «Rust no tiene recolector de basura».
+
+Rust gestiona estos recursos mediante propiedad y liberación al terminar su vida útil. CPython utiliza principalmente conteo de referencias y un recolector adicional para ciclos. Esa diferencia importa para la gestión de memoria, pero no hemos medido cuánto tiempo de esta prueba corresponde a ella. Tampoco fue una ventaja de paralelismo: ambos analizadores utilizaron un hilo.
+
+Estos mecanismos ayudan a interpretar el resultado; no atribuyen porcentajes de la mejora. Las implementaciones también eligen estrategias diferentes: Python filtra las evidencias de la ventana y después toma las últimas; Rust recorre desde el final y se detiene al reunir suficientes. Comparten reglas y resultados, pero no realizan exactamente las mismas operaciones internas. Para separar el coste del intérprete, el parsing, las asignaciones y esas decisiones necesitaríamos un perfilador y pruebas por fase. El resultado actual compara estas dos implementaciones completas, no aísla un efecto puro del lenguaje.
+
+Fuentes del contexto y de esta explicación:
+Intercambio original enlazado por la crónica: https://x.com/elonmusk/status/1649603943033450496
+Crónica que recoge el intercambio: https://kirankrishnapofficial.medium.com/elon-musk-said-one-word-rust-now-ais-engine-room-is-moving-there-47ab788f01fc
+Bytecode en CPython: https://docs.python.org/3.12/glossary.html#term-bytecode
+Objetos y referencias: https://docs.python.org/3.12/c-api/intro.html#objects-types-and-reference-counts
+Compilación release: https://doc.rust-lang.org/cargo/reference/profiles.html#release
+Propiedad en Rust: https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html
 
 #Python #Rust #Ciberseguridad #BlueTeam #Benchmarking

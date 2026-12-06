@@ -1,0 +1,19 @@
+He construido el mismo motor de detección de actividad sospechosa en Python y Rust y lo he probado con hasta tres millones de eventos.
+
+La aplicación relaciona fallos de autenticación, accesos, cambios de privilegios y lecturas de recursos críticos. Cada alerta conserva los identificadores de los eventos que la sustentan.
+
+Para tres millones de eventos, las medianas de cinco ejecuciones fueron:
+
+• Python: 14.64 segundos y 16.18 MiB de memoria máxima residente.
+• Rust: 2.73 segundos y 4.64 MiB.
+
+El cociente de tiempos fue 5.37. Es el resultado de estas implementaciones, esta carga y una máquina virtual Linux; no una regla universal sobre los dos lenguajes.
+
+Antes de comparar rendimiento, comprobé la coincidencia exacta de alertas, evidencias y contadores: 14 pruebas y 30 ejecuciones medidas. La revisión también detectó y corrigió una trampa en la medición de memoria: un pico heredado del proceso que lanzaba las pruebas.
+
+En seguridad, los datos incluyen falsas alarmas y un escenario de intentos lentos que nuestras reglas no detectan. Quería evaluar los límites del detector además de su velocidad.
+
+He dejado el código, las ramas Python y Rust, el panel local, la metodología y los resultados originales en GitHub:
+https://github.com/Rvbenrch/RustVsPython
+
+#Python #Rust #Ciberseguridad #BlueTeam #Benchmarking

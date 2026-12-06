@@ -1,4 +1,6 @@
-He construido el mismo motor de detección de actividad sospechosa en Python y Rust y lo he probado con hasta tres millones de eventos.
+¿La era de Rust significa el fin de Python?
+
+Lo puse a prueba construyendo el mismo motor de detección de actividad sospechosa en ambos lenguajes y procesando hasta tres millones de eventos.
 
 La aplicación relaciona fallos de autenticación, accesos, cambios de privilegios y lecturas de recursos críticos. Cada alerta conserva los identificadores de los eventos que la sustentan.
 
@@ -7,7 +9,7 @@ Para tres millones de eventos, las medianas de cinco ejecuciones fueron:
 • Python: 14.64 segundos y 16.18 MiB de memoria máxima residente.
 • Rust: 2.73 segundos y 4.64 MiB.
 
-El cociente de tiempos fue 5.37. Es el resultado de estas implementaciones, esta carga y una máquina virtual Linux; no una regla universal sobre los dos lenguajes.
+Python tardó unas 5,37 veces lo que tardó Rust. ¿Una prueba de que Python va a desaparecer? No: una prueba de cuánto puede importar la elección de implementación en una tarea concreta. Los resultados corresponden a esta carga y a una máquina virtual Linux.
 
 Antes de comparar rendimiento, comprobé la coincidencia exacta de alertas, evidencias y contadores: 14 pruebas y 30 ejecuciones medidas. La revisión también detectó y corrigió una trampa en la medición de memoria: un pico heredado del proceso que lanzaba las pruebas.
 

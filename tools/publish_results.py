@@ -36,9 +36,11 @@ def main():
     for n in sizes:
         a,b=summary[n,'python'],summary[n,'rust']
         lines.append(f"{n:,} eventos: Python {a['wall_s']['median']:.3f} s; Rust {b['wall_s']['median']:.3f} s. Cociente de tiempos Python/Rust: {a['wall_s']['median']/b['wall_s']['median']:.2f}.")
-    article=f'''Python y Rust ante millones de eventos de seguridad: rendimiento y límites de detección
+    article=f'''¿La era de Rust significa el fin de Python? Lo puse a prueba con tres millones de eventos
 
-¿Cuánto cuesta reconstruir una secuencia sospechosa a partir de registros de autenticación, actividad de un equipo y accesos web?
+¿Estamos ante la era de Rust y el principio del fin de Python?
+
+Quise llevar esa pregunta a un caso concreto: construir el mismo motor de detección de actividad sospechosa en ambos lenguajes y medir qué ocurre al procesar millones de eventos. En esta prueba, Python tardó unas {py['wall_s']['median']/rs['wall_s']['median']:.2f} veces lo que tardó Rust. La diferencia es clara; lo que permite concluir merece más cuidado.
 
 Construí dos implementaciones de un motor de detección: una en CPython y otra en Rust. Ambas consumen el mismo archivo TSV normalizado, aplican cinco detecciones individuales y dos correlaciones temporales, y generan alertas con los identificadores de los eventos que las sustentan.
 
@@ -73,7 +75,9 @@ QUÉ PERMITEN CONCLUIR ESTAS PRUEBAS
 
 Los resultados describen estas implementaciones, esta carga y este entorno. La validación y el procesamiento de texto forman parte del coste medido. No son un multiplicador universal entre lenguajes, una comparación con Python vectorizado ni una evaluación de un SIEM de producción. La memoria incluye el intérprete o runtime y las alertas conservadas para exportarlas; el estado temporal caduca, pero la salida puede crecer.
 
-Mi conclusión práctica: comparar rendimiento exige comprobar primero que ambas versiones hacen el mismo trabajo y documentar también qué ataques quedan fuera de las reglas.
+¿Significa esto que Python está condenado a desaparecer? Este experimento no permite sostenerlo. Sí muestra que, para este detector y esta carga, la implementación en Rust necesitó menos tiempo y memoria. Elegir un lenguaje también exige evaluar los requisitos del proyecto, sus dependencias y el coste de desarrollo y mantenimiento; esas dimensiones no se han medido aquí.
+
+La pregunta que me llevo es qué partes de una aplicación justifican priorizar rendimiento y control de recursos, y con qué evidencia tomamos esa decisión.
 
 Código, metodología, datos regenerables, panel local y resultados:
 https://github.com/Rvbenrch/RustVsPython

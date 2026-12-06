@@ -4,9 +4,7 @@ import hashlib
 import json
 import random
 from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
-from analyzer import HEADER
+HEADER = 'id\tts\tsource\taction\tip\tuser\thost\tsession\tcritical\tapproved'
 
 
 def generate(path, count, seed=42, cardinality=1000):

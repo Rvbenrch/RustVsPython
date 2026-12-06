@@ -14,6 +14,14 @@ Analiza telemetría normalizada de autenticación, endpoint y web. Reconstruye u
 - Panel local sin instalación, con investigación de incidentes y comparación de rendimiento.
 - Borrador del artículo generado a partir de las mediciones, en `docs/article-linkedin.txt`.
 
+## Gráficos del experimento
+
+![Tiempo de ejecución](results/wall_s.svg)
+
+![Memoria residente máxima](results/peak_rss_bytes.svg)
+
+Los valores proceden del informe verificado en `results/benchmark.json`. El panel permite explorar las mismas mediciones y sus límites.
+
 ## Ejecutar
 
 Requisitos: Python 3.12+, Rust estable y Git. Solo el exportador de gráficos necesita Matplotlib.

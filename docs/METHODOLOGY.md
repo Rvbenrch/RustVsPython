@@ -29,6 +29,8 @@ Documentación: [Python time](https://docs.python.org/3/library/time.html), [Car
 
 La revisión detectó que `wait4.ru_maxrss` podía recoger un pico previo al exec heredado del proceso Python que lanza el benchmark: ambos analizadores parecían usar prácticamente la misma memoria. Esa medición se invalidó. La versión 2 del informe utiliza el máximo residente del espacio de memoria actual del hijo (`VmHWM` en Linux), conserva `wait4` únicamente para CPU y repite todas las mediciones. Una prueba de regresión infla el launcher a más de 80 MiB y exige que el pico de cada analizador vacío quede por debajo de 64 MiB. No se mezclan cifras de la instrumentación anterior con las corregidas.
 
+`VmHWM` es una estadística del kernel y puede tener aproximación en su contabilidad; no es una medida exacta de bytes asignados por el lenguaje. Referencias: [documentación de proc del kernel Linux](https://www.kernel.org/doc/html/latest/filesystems/proc.html) y [getrusage y conservación de métricas a través de exec](https://man7.org/linux/man-pages/man2/getrusage.2.html).
+
 ## Evaluación de seguridad
 
 Por bloque: siete alertas maliciosas esperadas (algunas pertenecen a la misma cadena), una alerta legítima esperada como falsa alarma y una etiqueta de escenario malicioso lento sin alerta. Las etiquetas usan parejas `(regla, evento disparador)`, no incidentes únicos ni clasificación de todos los eventos individuales.

@@ -6,25 +6,14 @@ test_duplicate_late_malformed_reordering (test_engines.EnginesTest.test_duplicat
 test_expiration (test_engines.EnginesTest.test_expiration) ... ok
 test_invalid_input_and_delimiter_collision (test_engines.EnginesTest.test_invalid_input_and_delimiter_collision) ... ok
 test_non_ascii_bytes (test_engines.EnginesTest.test_non_ascii_bytes) ... ok
-test_peak_memory_excludes_launcher (test_engines.EnginesTest.test_peak_memory_excludes_launcher) ... ERROR
+test_peak_memory_excludes_launcher (test_engines.EnginesTest.test_peak_memory_excludes_launcher) ... ok
 test_randomized_equivalence (test_engines.EnginesTest.test_randomized_equivalence) ... ok
 test_session_host_and_approval (test_engines.EnginesTest.test_session_host_and_approval) ... ok
 test_session_window_inclusive (test_engines.EnginesTest.test_session_window_inclusive) ... ok
 test_temporal_state_expires (test_engines.EnginesTest.test_temporal_state_expires) ... ok
 test_window_boundaries (test_engines.EnginesTest.test_window_boundaries) ... ok
 
-======================================================================
-ERROR: test_peak_memory_excludes_launcher (test_engines.EnginesTest.test_peak_memory_excludes_launcher)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/RustVsPython/RustVsPython/tests/test_engines.py", line 123, in test_peak_memory_excludes_launcher
-    p=subprocess.run(command+[str(path),str(Path(d)/'out.json')],check=True,capture_output=True)
-      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 571, in run
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '/home/runner/work/RustVsPython/RustVsPython/python/analyzer.py', '/tmp/tmpfneqdkc7/empty.tsv', '/tmp/tmpfneqdkc7/out.json']' returned non-zero exit status 1.
+Ran 14 tests in 0.534s
 
-----------------------------------------------------------------------
-Ran 14 tests in 0.921s
-
-FAILED (errors=1)
+OK

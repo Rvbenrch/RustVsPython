@@ -8,20 +8,20 @@ El caso central enlaza fallos de autenticación, un acceso posterior, una elevac
 
 CÓMO LO MEDÍ
 
-GitHub Actions VM; AMD EPYC 7763 64-Core Processor; 4 CPU lógicas.
+GitHub Actions VM; Intel(R) Xeon(R) 6975P-C; 4 CPU lógicas.
 Python: 3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]
 Rust: rustc 1.100.1 (20ddd0171 2026-11-25)
-Commit medido: de7470491d9b19049fdd4a6abf986c232a8e7f07
+Commit medido: 89fbfb691c3a59525bd6b1eaa1e4acd3416c0c11
 
 Rust compilado en release, ejecución con un hilo, una ejecución de calentamiento por lenguaje y tamaño y cinco repeticiones medidas. Alterné el orden de los lenguajes. El tiempo incluye arranque, lectura, validación, reordenación, detección, serialización y salida. La generación de datos y la compilación quedan fuera. Los archivos se leen con la caché del sistema caliente. El entorno virtualizado puede introducir variación y no representa el ordenador local de desarrollo.
 
 RESULTADOS
 
-100,000 eventos: Python 0.766 s; Rust 0.126 s. Cociente de tiempos Python/Rust: 6.08.
-1,000,000 eventos: Python 7.481 s; Rust 1.259 s. Cociente de tiempos Python/Rust: 5.94.
-3,000,000 eventos: Python 22.477 s; Rust 3.847 s. Cociente de tiempos Python/Rust: 5.84.
+100,000 eventos: Python 0.496 s; Rust 0.089 s. Cociente de tiempos Python/Rust: 5.55.
+1,000,000 eventos: Python 4.839 s; Rust 0.885 s. Cociente de tiempos Python/Rust: 5.47.
+3,000,000 eventos: Python 14.645 s; Rust 2.725 s. Cociente de tiempos Python/Rust: 5.37.
 
-Para 3,000,000 eventos, la mediana de CPU fue 22.475 s en Python y 3.846 s en Rust. La mediana del pico de memoria residente fue 16.07 MiB y 4.51 MiB, respectivamente. El repositorio incluye las ejecuciones individuales y gráficos con el mínimo y el máximo.
+Para 3,000,000 eventos, la mediana de CPU fue 14.643 s en Python y 2.725 s en Rust. La mediana del pico de memoria residente fue 16.18 MiB y 4.64 MiB, respectivamente. El repositorio incluye las ejecuciones individuales y gráficos con el mínimo y el máximo.
 
 ANTES DE COMPARAR VELOCIDAD, COMPROBÉ EL COMPORTAMIENTO
 

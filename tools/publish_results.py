@@ -19,6 +19,7 @@ def main():
     plt.rcParams.update({'font.size':11,'axes.spines.top':False,'axes.spines.right':False,'svg.fonttype':'none'})
     for metric,title,unit,scale in [('wall_s','Tiempo de ejecución','Segundos',1),('cpu_s','Trabajo de CPU','Segundos de CPU',1),('peak_rss_bytes','Memoria residente máxima','MiB',1/1048576)]:
         fig,ax=plt.subplots(figsize=(10,5.5),layout='constrained')
+        fig.get_layout_engine().set(rect=(0,0.06,1,0.94))
         for offset,language,color in [(-.19,'python','#276cbd'),(.19,'rust','#cc642e')]:
             data=[summary[n,language][metric] for n in sizes]
             y=[s['median']*scale for s in data]

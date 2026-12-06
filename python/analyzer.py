@@ -23,6 +23,9 @@ def peak_memory():
         if not api.GetProcessMemoryInfo(ctypes.c_void_p(-1), ctypes.byref(c), c.cb):
             raise ctypes.WinError()
         return c.peak
+    if sys.platform == 'linux':
+        with open('/proc/self/status', encoding='ascii') as status:
+            return next(int(line.split()[1]) * 1024 for line in status if line.startswith('VmHWM:'))
     import resource
     value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return value if sys.platform == 'darwin' else value * 1024

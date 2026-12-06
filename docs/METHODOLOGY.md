@@ -18,12 +18,16 @@
 
 - **Tiempo transcurrido:** reloj monotónico externo, desde creación de proceso hasta salida y recogida de los pequeños mensajes de diagnóstico. Incluye arranque, lectura, validación, reordenación, detección y serialización. No se fuerza fsync: escritura completada hacia el sistema operativo no significa persistencia física en disco.
 - **CPU:** tiempo de usuario + sistema del hijo, con `wait4` en Unix o `GetProcessTimes` en Windows. No equivale al porcentaje de CPU total del ordenador.
-- **Memoria:** máximo residente del proceso hijo. Unix `wait4.ru_maxrss`, convertido a bytes; Windows `PeakWorkingSetSize`, consultado por el analizador tras escribir su salida. Incluye intérprete/runtime y alertas retenidas; no memoria del sistema completo ni memoria virtual reservada.
+- **Memoria:** máximo residente del proceso hijo. Linux `/proc/self/status: VmHWM`, convertido de KiB a bytes, y Windows `PeakWorkingSetSize`, consultados por el propio analizador tras escribir su salida. Incluye intérprete/runtime y alertas retenidas; no memoria del sistema completo ni memoria virtual reservada.
 - **Throughput:** número de eventos / tiempo transcurrido.
 
 La instrumentación externa lee los resultados del hijo después de medir. El panel, el generador y Matplotlib se ejecutan fuera del intervalo. El diagnóstico de pico de memoria añade un pequeño coste al cierre de ambos programas. Son ejecuciones de proceso único y un hilo de análisis; no se mide concurrencia, energía, consumo de GPU ni latencia online.
 
 Documentación: [Python time](https://docs.python.org/3/library/time.html), [Cargo profiles](https://doc.rust-lang.org/cargo/reference/profiles.html), [Microsoft process memory](https://learn.microsoft.com/en-us/windows/win32/psapi/process-memory-usage-information), [Python os.wait4](https://docs.python.org/3/library/os.html#os.wait4).
+
+## Corrección de la instrumentación de memoria
+
+La revisión detectó que `wait4.ru_maxrss` podía recoger un pico previo al exec heredado del proceso Python que lanza el benchmark: ambos analizadores parecían usar prácticamente la misma memoria. Esa medición se invalidó. La versión 2 del informe utiliza el máximo residente del espacio de memoria actual del hijo (`VmHWM` en Linux), conserva `wait4` únicamente para CPU y repite todas las mediciones. Una prueba de regresión infla el launcher a más de 80 MiB y exige que el pico de cada analizador vacío quede por debajo de 64 MiB. No se mezclan cifras de la instrumentación anterior con las corregidas.
 
 ## Evaluación de seguridad
 

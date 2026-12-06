@@ -117,8 +117,15 @@ fn peak_memory()->usize {
     let mut c:Counters=unsafe{std::mem::zeroed()};c.cb=std::mem::size_of::<Counters>() as u32;
     if unsafe{GetProcessMemoryInfo(-1,&mut c,std::mem::size_of::<Counters>() as u32)}==0 {panic!("memory measurement failed");} c.peak
 }
-#[cfg(not(windows))]
-fn peak_memory()->usize {0} // Linux/macOS benchmark runner measures via wait4 instead.
+#[cfg(target_os="linux")]
+fn peak_memory()->usize {
+    let status=std::fs::read_to_string("/proc/self/status").expect("read process status");
+    status.lines().find(|line|line.starts_with("VmHWM:"))
+        .and_then(|line|line.split_whitespace().nth(1))
+        .and_then(|kb|kb.parse::<usize>().ok()).expect("read VmHWM")*1024
+}
+#[cfg(not(any(windows,target_os="linux")))]
+fn peak_memory()->usize {0} // Benchmark runner supports Windows and Linux only.
 fn main()->io::Result<()> {
     let args:Vec<String>=std::env::args().collect();if args.len()!=3 {return Err(io::Error::other("usage: security-analyzer INPUT.tsv OUTPUT.json"));}
     let mut engine=Engine::default();engine.run(&args[1])?;engine.save(&args[2])?;

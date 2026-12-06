@@ -111,6 +111,21 @@ class EnginesTest(unittest.TestCase):
             self.assertEqual(len(engine.ipusers),0)
             self.assertEqual(len(engine.userips),0)
 
+    def test_peak_memory_excludes_launcher(self):
+        # Make the launcher's RSS much larger than either empty analyzer.
+        # Linux wait4.ru_maxrss can retain that pre-exec floor.
+        balloon=bytearray(80*1024*1024)
+        for offset in range(0,len(balloon),4096):
+            balloon[offset]=1
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'empty.tsv';path.write_text(HEADER+'\\n',encoding='ascii')
+            for command in ([sys.executable,str(ROOT/'python/analyzer.py')],[str(RUST)]):
+                p=subprocess.run(command+[str(path),str(Path(d)/'out.json')],check=True,capture_output=True)
+                peak=json.loads(p.stderr)['peak_rss_bytes']
+                self.assertGreater(peak,0)
+                self.assertLess(peak,64*1024*1024,'memory measurement inherited launcher RSS')
+        del balloon
+
 
 if __name__ == '__main__':
     unittest.main()
